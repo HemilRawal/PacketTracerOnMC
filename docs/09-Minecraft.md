@@ -1,0 +1,11 @@
+# 09 · Minecraft integration
+
+Register namespaced device blocks, block items, block entity types and a cable tool in common initialization. Use a block state for orientation and a block entity for stable device binding. Original blockstate/model JSON and textures expose port orientation. Use modeled ports independent of voxel faces so an eight-port switch fits a block. [Fabric block entity guide for 26.1.2](https://docs.fabricmc.net/26.1.2/develop/blocks/block-entities)
+
+On placement allocate identity and bind dimension/position on the logical server. On use, request an authorized device projection, then open the client screen. Cable use selects source port and then destination. Revalidate both at commit. Cancel on dimension change or removed source. Breaking a device disconnects incident links in the same transaction. Chunk unload releases its view while the graph continues to simulate. Reconcile loaded block bindings before allowing edits. A pasted block with an existing identity receives a new identity.
+
+Register custom payload types and StreamCodec codecs through PayloadTypeRegistry.serverboundPlay() and clientboundPlay() on both physical sides. Client submits bounded intents. ServerPlayNetworking sends accepted snapshots, changes and trace batches to authorized subscribers. Schedule graph mutations on the logical server thread and rendering on the client. Validate world, distance for local editing, role, request size, session and revision. Resume after gaps using a snapshot. [Fabric networking for 26.1.2](https://docs.fabricmc.net/26.1.2/develop/networking)
+
+Persist graph data with the world via a versioned save adapter. Load devices first, resolve endpoints second, then validate adjacency. Bindings in block entities reconcile against that authoritative graph. See [checkpoint policy](adr/0006.md). Phase 1 should verify lifecycle callback and storage signatures against the resolved API in the IDE.
+
+Client-only rendering draws visible cable segments between oriented port anchors. Compute animation progress from departure/arrival timestamps. Pool short particle trails, cull invisible segments and disable trails under reduced motion. Select a trace row to highlight its cable. Dedicated startup must never initialize renderers. [Fabric 26.1.2 rendering guides](https://docs.fabricmc.net/26.1.2/develop/rendering/world)
